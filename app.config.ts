@@ -20,7 +20,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: Env.EXPO_PUBLIC_VERSION,
   orientation: 'portrait',
   icon: './assets/icon.png',
-  userInterfaceStyle: 'light',
+  userInterfaceStyle: 'automatic',
   assetBundlePatterns: ['**/*'],
   ios: {
     supportsTablet: true,
@@ -40,6 +40,26 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    [
+      'react-native-vision-camera',
+      {
+        cameraPermissionText: '$(PRODUCT_NAME) uses the camera to detect your body pose on-device.',
+        enableMicrophonePermission: false,
+      },
+    ],
+    [
+      'expo-image-picker',
+      {
+        photosPermission: '$(PRODUCT_NAME) needs your photos to detect poses in them.',
+        cameraPermission: '$(PRODUCT_NAME) uses the camera to detect your body pose on-device.',
+        microphonePermission: false,
+      },
+    ],
+    // Copies the MediaPipe .task models into the native projects at prebuild.
+    [
+      'react-native-mediapipe-posedetection',
+      { assetsPaths: ['./assets/models/'], ignoredPattern: '^\\.' },
+    ],
     'expo-localization',
     [
       'expo-font',
@@ -76,6 +96,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           enableMinifyInReleaseBuilds: true,
           // Strip unused resources (drawables, strings, layouts) from the APK/AAB.
           enableShrinkResourcesInReleaseBuilds: true,
+          // MediaPipe loads its graph and protobuf classes reflectively, so R8
+          // must not strip or rename them.
+          extraProguardRules: [
+            '-keep class com.google.mediapipe.** { *; }',
+            '-keep class com.google.protobuf.** { *; }',
+            '-keep class com.mediapipeposedetection.** { *; }',
+            '-keep class com.mrousavy.camera.** { *; }',
+            '-keep class com.worklets.** { *; }',
+            '-dontwarn com.google.mediapipe.**',
+            '-dontwarn com.google.protobuf.**',
+            '-dontwarn com.google.auto.value.**',
+            '-dontwarn javax.lang.model.**',
+          ].join('\n'),
         },
         // Exclude emulator-only ABIs from release builds — reduces APK/AAB size.
         // x86 / x86_64 are only needed for emulators; real devices use ARM.

@@ -43,20 +43,42 @@
     "go_home": "Go to home screen"
   },
   "tabs": {
-    "home": "Home",
+    "live": "Live",
+    "photo": "Photo",
     "settings": "Settings"
   },
-  "home": {
-    "posts_title": "Posts",
-    "posts_subtitle": "Live data from the API. Scroll to load more, pull to refresh, tap a post to load its details.",
-    "create_post": "Create a post",
-    "post_created": "Post #{{id}} created",
-    "selected_post": "Selected post",
-    "load_error": "Could not load posts.",
-    "retry": "Retry",
-    "empty": "No posts found.",
-    "demo_post_title": "Hello from the boilerplate",
-    "demo_post_body": "This post was sent with useAddPost().",
-    "loaded_count": "{{loaded}} of {{total}} loaded"
+  "pose": {
+    "live_badge": "Pose · live",
+    "landmarks_info": "{{count}} landmarks · {{delegate}}",
+    "reps": "Reps",
+    "phase": "Phase",
+    "conf": "Conf",
+    "fps": "FPS",
+    "up": "UP",
+    "down": "DOWN",
+    "exercise": "Exercise",
+    "exercises": {
+      "squat": "Squat",
+      "curl": "Bicep curl",
+      "pushup": "Push-up"
+    },
+    "reset": "Reset reps",
+    "toggle_skeleton": "Show or hide skeleton",
+    "flip_camera": "Flip camera",
+    "permission_title": "Camera access needed",
+    "permission_body": "Pose detection runs on-device on the live camera feed. Nothing is uploaded.",
+    "grant_permission": "Allow camera",
+    "open_settings": "Open system settings",
+    "photo_empty": "Pick a photo to detect up to 3 people with the full model.",
+    "pick_photo": "Pick photo",
+    "take_photo": "Take photo",
+    "people": "People",
+    "inference": "Inference",
+    "delegate": "Delegate",
+    "delegate_hint": "GPU is faster on most phones; CPU works everywhere.",
+    "fps_limit": "Frame limit",
+    "fps_limit_hint": "Fewer frames sent to MediaPipe saves battery.",
+    "fps_none": "Off",
+    "package_link": "react-native-mediapipe-posedetection on GitHub"
   }
 }

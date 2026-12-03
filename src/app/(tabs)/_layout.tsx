@@ -22,7 +22,9 @@ export default function TabsLayout(): React.JSX.Element {
         tabBarLabel: ({ color }) => <TabBarLabel color={color as string} routeName={route.name} />,
       })}
     >
-      <Tabs.Screen name="index" options={{ headerShown: true, title: t('tabs.home') }} />
+      {/* The live camera is full-bleed, so it draws its own top bar. */}
+      <Tabs.Screen name="index" options={{ title: t('tabs.live') }} />
+      <Tabs.Screen name="photo" options={{ headerShown: true, title: t('tabs.photo') }} />
       <Tabs.Screen name="settings" options={{ headerShown: true, title: t('tabs.settings') }} />
     </Tabs>
   );

@@ -43,20 +43,42 @@
     "go_home": "Ir a la pantalla de inicio"
   },
   "tabs": {
-    "home": "Inicio",
+    "live": "En vivo",
+    "photo": "Foto",
     "settings": "Ajustes"
   },
-  "home": {
-    "posts_title": "Publicaciones",
-    "posts_subtitle": "Datos en vivo de la API. Desplázate para cargar más, desliza hacia abajo para actualizar y toca una publicación para ver sus detalles.",
-    "create_post": "Crear una publicación",
-    "post_created": "Publicación #{{id}} creada",
-    "selected_post": "Publicación seleccionada",
-    "load_error": "No se pudieron cargar las publicaciones.",
-    "retry": "Reintentar",
-    "empty": "No se encontraron publicaciones.",
-    "demo_post_title": "Hola desde la plantilla",
-    "demo_post_body": "Esta publicación se envió con useAddPost().",
-    "loaded_count": "{{loaded}} de {{total}} cargadas"
+  "pose": {
+    "live_badge": "Pose · en vivo",
+    "landmarks_info": "{{count}} puntos · {{delegate}}",
+    "reps": "Reps",
+    "phase": "Fase",
+    "conf": "Conf",
+    "fps": "FPS",
+    "up": "ARRIBA",
+    "down": "ABAJO",
+    "exercise": "Ejercicio",
+    "exercises": {
+      "squat": "Sentadilla",
+      "curl": "Curl de bíceps",
+      "pushup": "Flexión"
+    },
+    "reset": "Reiniciar reps",
+    "toggle_skeleton": "Mostrar u ocultar esqueleto",
+    "flip_camera": "Cambiar cámara",
+    "permission_title": "Se necesita la cámara",
+    "permission_body": "La detección de pose se ejecuta en el dispositivo con la cámara en vivo. No se sube nada.",
+    "grant_permission": "Permitir cámara",
+    "open_settings": "Abrir ajustes del sistema",
+    "photo_empty": "Elige una foto para detectar hasta 3 personas con el modelo completo.",
+    "pick_photo": "Elegir foto",
+    "take_photo": "Tomar foto",
+    "people": "Personas",
+    "inference": "Inferencia",
+    "delegate": "Delegado",
+    "delegate_hint": "La GPU es más rápida en la mayoría de teléfonos; la CPU funciona en todos.",
+    "fps_limit": "Límite de fotogramas",
+    "fps_limit_hint": "Enviar menos fotogramas a MediaPipe ahorra batería.",
+    "fps_none": "No",
+    "package_link": "react-native-mediapipe-posedetection en GitHub"
   }
 }

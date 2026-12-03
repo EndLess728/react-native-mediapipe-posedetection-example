@@ -1,0 +1,192 @@
+# Builds installable test builds of the example app on GitHub-hosted runners.
+#
+#   push / PR to main  → lint + tests, then an APK and an unsigned IPA as
+#                        workflow artifacts (Actions tab → run → Artifacts)
+#   push a v* tag      → same builds, attached to a GitHub Release so anyone
+#                        can download them without a GitHub account
+#   manual             → Actions → Build → Run workflow
+#
+# No signing secrets needed:
+#   - The APK is a release build signed with the debug key, so it installs on
+#     any Android device (allow "install unknown apps").
+#   - The IPA is unsigned. Sideload it with AltStore or Sideloadly, which
+#     re-sign it with your own Apple ID. A simulator build is attached too.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  NODE_VERSION: 22
+  APP_NAME: PoseDetection
+  # Husky hooks are for local commits only.
+  HUSKY: 0
+
+jobs:
+  check:
+    name: Lint, types, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn type-check
+      - run: yarn test --ci
+
+  android:
+    name: Android APK
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: yarn install --frozen-lockfile
+      - name: Download MediaPipe models
+        run: yarn models --strict
+
+      - name: Build release APK
+        run: yarn build:android:production
+
+      - name: Rename APK
+        id: apk
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          OUT="${APP_NAME}-${VERSION}-android.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
+          echo "path=$OUT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+
+  ios:
+    name: iOS IPA
+    needs: check
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile
+      - name: Download MediaPipe models
+        run: yarn models --strict
+
+      - name: Prebuild iOS project
+        run: yarn prebuild:production --platform ios --no-install
+
+      - uses: actions/cache@v4
+        with:
+          path: ios/Pods
+          key: pods-${{ runner.os }}-${{ hashFiles('yarn.lock', 'app.config.ts') }}
+          restore-keys: pods-${{ runner.os }}-
+
+      - name: Install pods
+        run: cd ios && pod install
+
+      - name: Archive (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -workspace "ios/${APP_NAME}.xcworkspace" \
+            -scheme "$APP_NAME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "build/${APP_NAME}.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | xcbeautify --renderer github-actions
+
+      - name: Package IPA
+        id: ipa
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          OUT="${APP_NAME}-${VERSION}-ios-unsigned.ipa"
+          mkdir -p Payload
+          cp -R "build/${APP_NAME}.xcarchive/Products/Applications/${APP_NAME}.app" Payload/
+          zip -qry "$OUT" Payload
+          echo "path=$OUT" >> "$GITHUB_OUTPUT"
+
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -workspace "ios/${APP_NAME}.xcworkspace" \
+            -scheme "$APP_NAME" \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+
+      - name: Package simulator app
+        id: sim
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          OUT="${APP_NAME}-${VERSION}-ios-simulator.zip"
+          (cd build/sim/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/$OUT" "${APP_NAME}.app")
+          echo "path=$OUT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-builds
+          path: |
+            ${{ steps.ipa.outputs.path }}
+            ${{ steps.sim.outputs.path }}
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          body: |
+            Test builds of the [react-native-mediapipe-posedetection](https://github.com/EndLess728/react-native-mediapipe-posedetection) example app.
+
+            **Android** — download the `.apk` on your phone and open it (allow installing unknown apps).
+
+            **iOS (device)** — the `.ipa` is unsigned. Install it with [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io), which sign it with your Apple ID.
+
+            **iOS (simulator)** — unzip the `-simulator.zip` and drag the `.app` onto a booted simulator (no camera there, so use the Photo tab).

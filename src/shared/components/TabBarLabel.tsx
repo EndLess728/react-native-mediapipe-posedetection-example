@@ -7,7 +7,8 @@ import { NAVIGATION } from '@/shared/constants';
 import { TextStyles } from '@/theme';
 
 const tabLabel: Record<string, TxKeyPath> = {
-  [NAVIGATION.home]: 'tabs.home',
+  [NAVIGATION.live]: 'tabs.live',
+  [NAVIGATION.photo]: 'tabs.photo',
   [NAVIGATION.settings]: 'tabs.settings',
 };
 

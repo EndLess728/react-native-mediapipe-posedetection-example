@@ -8,7 +8,6 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 
-import { useIsLoggedIn } from '@/features/auth';
 import { AppProviders, useAppBootstrap } from '@/providers';
 
 // Re-export expo-router's built-in ErrorBoundary so render-phase exceptions in
@@ -20,19 +19,12 @@ export const unstable_settings = {
   anchor: '(tabs)',
 };
 
+// The demo has no sign-in: the boilerplate's auth guard and login route are
+// removed so the app opens straight on the live camera.
 function RootNavigator(): React.JSX.Element {
-  const isLoggedIn = useIsLoggedIn();
-
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      {/* Explicit redirects: without them a failed guard falls back to the anchor,
-          which is `(tabs)` — itself guarded when logged out — and lands on +not-found. */}
-      <Stack.Protected guard={isLoggedIn} redirectTo="/login">
-        <Stack.Screen name="(tabs)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!isLoggedIn} redirectTo="/">
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
+      <Stack.Screen name="(tabs)" />
       <Stack.Screen name="+not-found" />
     </Stack>
   );

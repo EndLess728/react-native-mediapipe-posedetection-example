@@ -92,3 +92,5 @@ extract_DSR.sh
 
 # Testing coverage report
 coverage/
+# MediaPipe models — fetched by `yarn models` (runs on postinstall)
+assets/models/*.task

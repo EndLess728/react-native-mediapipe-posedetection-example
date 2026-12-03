@@ -3,10 +3,9 @@ import { Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 
-import { useLogout } from '@/features/auth';
+import { PoseSettingsSection } from '@/features/pose';
 import type { Language } from '@/localization/resources';
 import { useSelectedLanguage, useTranslate } from '@/localization/utils';
-import Button from '@/shared/components/Button';
 import ScreenWrapper from '@/shared/components/ScreenWrapper';
 import { ms } from '@/shared/utils';
 import { TextStyles } from '@/theme';
@@ -22,19 +21,20 @@ const LANGUAGES: {
 
 export function SettingsScreen() {
   const { theme } = useUnistyles();
-  const logout = useLogout();
   const { language, setLanguage } = useSelectedLanguage();
   const translate = useTranslate();
 
   return (
-    <ScreenWrapper style={styles.container}>
+    <ScreenWrapper scrollable style={styles.container}>
       <Ionicons
         color={theme.colors.primary}
         name="settings-outline"
         size={ms(48)}
         style={styles.icon}
       />
-      <Text style={TextStyles.h1}>{translate('settings.title')}</Text>
+      <Text style={[TextStyles.h1, styles.title]}>{translate('settings.title')}</Text>
+
+      <PoseSettingsSection />
 
       <View style={styles.languageSection}>
         <Text style={[TextStyles.bodyLargeSemiBold, styles.languageLabel]}>
@@ -64,8 +64,6 @@ export function SettingsScreen() {
           })}
         </View>
       </View>
-
-      <Button style={styles.btnStyle} title={translate('auth.logout')} onPress={logout} />
     </ScreenWrapper>
   );
 }
@@ -73,8 +71,11 @@ export function SettingsScreen() {
 const styles = StyleSheet.create((theme) => ({
   container: {
     padding: ms(20),
-    justifyContent: 'center',
     alignItems: 'center',
+  },
+  title: {
+    color: theme.colors.typography,
+    marginBottom: ms(24),
   },
   icon: {
     marginBottom: ms(16),
@@ -109,8 +110,5 @@ const styles = StyleSheet.create((theme) => ({
   },
   languageButtonTextActive: {
     color: theme.colors.onPrimary,
-  },
-  btnStyle: {
-    marginTop: ms(40),
   },
 }));

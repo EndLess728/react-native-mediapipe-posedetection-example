@@ -35,6 +35,9 @@ module.exports = function (api) {
       // bundles. Keep console.error and console.warn so crash reporters
       // (Sentry, Bugsnag, etc.) still receive them.
       ...(isProduction ? [['transform-remove-console', { exclude: ['error', 'warn'] }]] : []),
+      // VisionCamera frame processors run on react-native-worklets-core. Its
+      // plugin goes before Reanimated's worklets plugin.
+      'react-native-worklets-core/plugin',
       // react-native-worklets/plugin MUST be the last plugin in the list.
       'react-native-worklets/plugin',
     ],

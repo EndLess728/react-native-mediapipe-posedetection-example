@@ -16,7 +16,7 @@ export function getQueryKey<T extends KeyParams>(key: string, params?: T) {
 // ─────────────────────────────────────────────────────────────
 //
 //  `pageParam` is the `skip` value of the page to fetch. Pass these straight
-//  to `createInfiniteQuery` (see src/features/posts/api/use-infinite-posts.ts):
+//  to `createInfiniteQuery` (see the react-query-kit docs):
 //
 //    initialPageParam: 0,
 //    getNextPageParam,

@@ -1,6 +1,7 @@
 // The only place allowed to reach inside features' store folders: it wires
 // every feature's persisted store into app start-up.
 import { useUserStore } from '@/features/auth/store/useUserStore';
+import { usePoseSettingsStore } from '@/features/pose/store/usePoseSettingsStore';
 
 export { StoreProvider } from './StoreProvider';
 
@@ -13,6 +14,7 @@ export { StoreProvider } from './StoreProvider';
  */
 export async function rehydrateStores(): Promise<void> {
   await useUserStore.persist.rehydrate();
+  await usePoseSettingsStore.persist.rehydrate();
   // Add any new persisted stores here as the project grows:
   // await useSettingsStore.persist.rehydrate();
 }

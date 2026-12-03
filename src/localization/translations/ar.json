@@ -43,20 +43,42 @@
     "go_home": "الذهاب إلى الشاشة الرئيسية"
   },
   "tabs": {
-    "home": "الرئيسية",
+    "live": "مباشر",
+    "photo": "صورة",
     "settings": "الإعدادات"
   },
-  "home": {
-    "posts_title": "المنشورات",
-    "posts_subtitle": "بيانات مباشرة من الواجهة البرمجية. مرّر لتحميل المزيد، واسحب للتحديث، واضغط على منشور لعرض تفاصيله.",
-    "create_post": "إنشاء منشور",
-    "post_created": "تم إنشاء المنشور رقم {{id}}",
-    "selected_post": "المنشور المحدد",
-    "load_error": "تعذر تحميل المنشورات.",
-    "retry": "إعادة المحاولة",
-    "empty": "لا توجد منشورات.",
-    "demo_post_title": "مرحبا من القالب",
-    "demo_post_body": "تم إرسال هذا المنشور باستخدام useAddPost().",
-    "loaded_count": "تم تحميل {{loaded}} من {{total}}"
+  "pose": {
+    "live_badge": "الوضعية · مباشر",
+    "landmarks_info": "{{count}} نقطة · {{delegate}}",
+    "reps": "التكرارات",
+    "phase": "المرحلة",
+    "conf": "الثقة",
+    "fps": "إطار/ث",
+    "up": "أعلى",
+    "down": "أسفل",
+    "exercise": "التمرين",
+    "exercises": {
+      "squat": "القرفصاء",
+      "curl": "ثني العضلة",
+      "pushup": "الضغط"
+    },
+    "reset": "تصفير التكرارات",
+    "toggle_skeleton": "إظهار أو إخفاء الهيكل",
+    "flip_camera": "تبديل الكاميرا",
+    "permission_title": "مطلوب الوصول إلى الكاميرا",
+    "permission_body": "يعمل اكتشاف الوضعية على الجهاز باستخدام الكاميرا المباشرة. لا يتم رفع أي شيء.",
+    "grant_permission": "السماح بالكاميرا",
+    "open_settings": "فتح إعدادات النظام",
+    "photo_empty": "اختر صورة لاكتشاف ما يصل إلى 3 أشخاص بالنموذج الكامل.",
+    "pick_photo": "اختيار صورة",
+    "take_photo": "التقاط صورة",
+    "people": "الأشخاص",
+    "inference": "الاستدلال",
+    "delegate": "المعالج",
+    "delegate_hint": "المعالج الرسومي أسرع في معظم الهواتف، والمعالج المركزي يعمل في كل مكان.",
+    "fps_limit": "حد الإطارات",
+    "fps_limit_hint": "إرسال إطارات أقل إلى MediaPipe يوفر البطارية.",
+    "fps_none": "إيقاف",
+    "package_link": "react-native-mediapipe-posedetection على GitHub"
   }
 }

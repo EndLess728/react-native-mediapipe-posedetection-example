@@ -1,14 +1,15 @@
 import React from 'react';
-import { Image, type ImageSourcePropType } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 
-import { homeIcon, settingsIcon } from '@/assets';
 import { NAVIGATION } from '@/shared/constants';
 import { ms } from '@/shared/utils';
 
-const tabIcon: Record<string, ImageSourcePropType> = {
-  [NAVIGATION.home]: homeIcon,
-  [NAVIGATION.settings]: settingsIcon,
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+const tabIcon: Record<string, IconName> = {
+  [NAVIGATION.live]: 'body-outline',
+  [NAVIGATION.photo]: 'image-outline',
+  [NAVIGATION.settings]: 'settings-outline',
 };
 
 interface TabBarIconProps {
@@ -17,19 +18,5 @@ interface TabBarIconProps {
 }
 
 export function TabBarIcon({ color, routeName }: TabBarIconProps) {
-  return (
-    <Image
-      accessibilityIgnoresInvertColors
-      source={tabIcon[routeName]}
-      style={[styles.icon, { tintColor: color }]}
-    />
-  );
+  return <Ionicons color={color} name={tabIcon[routeName] ?? 'ellipse-outline'} size={ms(24)} />;
 }
-
-const styles = StyleSheet.create(() => ({
-  icon: {
-    width: ms(24),
-    height: ms(24),
-    resizeMode: 'contain',
-  },
-}));
