@@ -68,6 +68,10 @@ jobs:
       - run: yarn install --frozen-lockfile
       - name: Download MediaPipe models
         run: yarn models --strict
+      # scripts/setup-env.mjs skips creating .env files when CI=true. The demo
+      # has no real backend, so the committed template is enough.
+      - name: Create .env.production
+        run: sed 's/^EXPO_PUBLIC_APP_ENV=.*/EXPO_PUBLIC_APP_ENV=production/' .env.example > .env.production
 
       - name: Build release APK
         run: yarn build:android:production
@@ -103,6 +107,10 @@ jobs:
       - run: yarn install --frozen-lockfile
       - name: Download MediaPipe models
         run: yarn models --strict
+      # scripts/setup-env.mjs skips creating .env files when CI=true. The demo
+      # has no real backend, so the committed template is enough.
+      - name: Create .env.production
+        run: sed 's/^EXPO_PUBLIC_APP_ENV=.*/EXPO_PUBLIC_APP_ENV=production/' .env.example > .env.production
 
       - name: Prebuild iOS project
         run: yarn prebuild:production --platform ios --no-install
