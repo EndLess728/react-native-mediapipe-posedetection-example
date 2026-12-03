@@ -1,0 +1,22 @@
+diff --git a/node_modules/react-native-worklets-core/ios/Worklets.mm b/node_modules/react-native-worklets-core/ios/Worklets.mm
+index 403d88b..b80b43d 100644
+--- a/node_modules/react-native-worklets-core/ios/Worklets.mm
++++ b/node_modules/react-native-worklets-core/ios/Worklets.mm
+@@ -5,6 +5,17 @@
+ #import <React/RCTUtils.h>
+ #import <ReactCommon/RCTTurboModule.h>
+ 
++// RN 0.88 removed RCTCxxBridge. In bridgeless mode the module's bridge is an
++// RCTBridgeProxy, which still implements -runtime and -jsCallInvoker, so
++// declare -runtime and point the old type name at RCTBridge.
++#ifndef RCT_CXX_BRIDGE_COMPAT
++#define RCT_CXX_BRIDGE_COMPAT
++@interface RCTBridge (RuntimeCompat)
++- (void *)runtime;
++@end
++#define RCTCxxBridge RCTBridge
++#endif
++
+ @implementation Worklets
+ 
+ @synthesize bridge = _bridge;

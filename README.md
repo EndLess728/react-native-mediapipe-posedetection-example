@@ -116,6 +116,10 @@ Generated with [`create-expo-boilerplate`](https://www.npmjs.com/package/create-
 | Quality | `yarn lint` · `yarn type-check` · `yarn test` |
 | Re-download models | `yarn models` |
 
+### Patches
+
+React Native 0.88 removed the legacy `RCTCxxBridge` class. `react-native-worklets-core` 1.6 and VisionCamera 4 still cast to it on iOS to reach the JS runtime, so the iOS build fails without a fix. [`patches/`](patches) adds a small shim, applied by `patch-package` on install: in bridgeless mode the module's bridge is an `RCTBridgeProxy`, which still implements `runtime` and `jsCallInvoker`. Android needs no patch.
+
 ## License
 
 MIT © [EndLess728](https://github.com/EndLess728)

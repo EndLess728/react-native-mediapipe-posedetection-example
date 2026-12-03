@@ -1,0 +1,22 @@
+diff --git a/node_modules/react-native-vision-camera/ios/FrameProcessors/VisionCameraInstaller.mm b/node_modules/react-native-vision-camera/ios/FrameProcessors/VisionCameraInstaller.mm
+index f27c043..8bbcee3 100644
+--- a/node_modules/react-native-vision-camera/ios/FrameProcessors/VisionCameraInstaller.mm
++++ b/node_modules/react-native-vision-camera/ios/FrameProcessors/VisionCameraInstaller.mm
+@@ -13,6 +13,17 @@
+ #import <React/RCTBridge.h>
+ #import <ReactCommon/RCTTurboModuleManager.h>
+ 
++// RN 0.88 removed RCTCxxBridge. In bridgeless mode the module's bridge is an
++// RCTBridgeProxy, which still implements -runtime and -jsCallInvoker, so
++// declare -runtime and point the old type name at RCTBridge.
++#ifndef RCT_CXX_BRIDGE_COMPAT
++#define RCT_CXX_BRIDGE_COMPAT
++@interface RCTBridge (RuntimeCompat)
++- (void *)runtime;
++@end
++#define RCTCxxBridge RCTBridge
++#endif
++
+ @implementation VisionCameraInstaller
+ 
+ + (BOOL)installWithDelegate:(id<VisionCameraProxyDelegate>)delegate {
