@@ -99,7 +99,8 @@ jobs:
     # Intel pool: the arm64 macos-26 pool is often out of capacity and GitHub
     # cancels queued jobs it can't place. Same macOS 26 / Xcode 26 image.
     runs-on: macos-26-intel
-    timeout-minutes: 90
+    # Intel runners are slow: a cold archive alone takes ~50 minutes.
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
       - uses: maxim-lobanov/setup-xcode@v1
@@ -153,7 +154,17 @@ jobs:
           zip -qry "$OUT" Payload
           echo "path=$OUT" >> "$GITHUB_OUTPUT"
 
+      # Upload the IPA before the optional simulator build, so a slow or failed
+      # simulator build never costs the device build.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: ${{ steps.ipa.outputs.path }}
+          if-no-files-found: error
+
       - name: Build for simulator
+        continue-on-error: true
+        id: simbuild
         run: |
           set -o pipefail
           xcodebuild build \
@@ -167,6 +178,7 @@ jobs:
             | xcbeautify --renderer github-actions
 
       - name: Package simulator app
+        if: steps.simbuild.outcome == 'success'
         id: sim
         run: |
           VERSION=$(node -p "require('./package.json').version")
@@ -175,12 +187,10 @@ jobs:
           echo "path=$OUT" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
+        if: steps.sim.outcome == 'success'
         with:
-          name: ios-builds
-          path: |
-            ${{ steps.ipa.outputs.path }}
-            ${{ steps.sim.outputs.path }}
-          if-no-files-found: error
+          name: ios-simulator
+          path: ${{ steps.sim.outputs.path }}
 
   release:
     name: GitHub Release
