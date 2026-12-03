@@ -1,16 +1,18 @@
 # Builds installable test builds of the example app on GitHub-hosted runners.
 #
-#   push / PR to main  → lint + tests, then an APK and an unsigned IPA as
+#   PR to main         → lint + tests, then an APK and an unsigned IPA as
 #                        workflow artifacts (Actions tab → run → Artifacts)
-#   push a v* tag      → same builds, attached to a GitHub Release so anyone
-#                        can download them without a GitHub account
+#   push to main       → same, and if package.json's version has no release
+#                        yet, publish GitHub Release v<version> with both files
+#                        (bump the version to ship a new release)
+#   push a v* tag      → same builds, attached to that tag's release
 #   manual             → Actions → Build → Run workflow
 #
 # No signing secrets needed:
 #   - The APK is a release build signed with the debug key, so it installs on
 #     any Android device (allow "install unknown apps").
 #   - The IPA is unsigned. Sideload it with AltStore or Sideloadly, which
-#     re-sign it with your own Apple ID. A simulator build is attached too.
+#     re-sign it with your own Apple ID.
 name: Build
 
 on:
@@ -99,7 +101,7 @@ jobs:
     # Intel pool: the arm64 macos-26 pool is often out of capacity and GitHub
     # cancels queued jobs it can't place. Same macOS 26 / Xcode 26 image.
     runs-on: macos-26-intel
-    # Intel runners are slow: a cold archive alone takes ~50 minutes.
+    # Intel runners are slow: a cold archive takes ~70 minutes.
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
@@ -154,63 +156,56 @@ jobs:
           zip -qry "$OUT" Payload
           echo "path=$OUT" >> "$GITHUB_OUTPUT"
 
-      # Upload the IPA before the optional simulator build, so a slow or failed
-      # simulator build never costs the device build.
       - uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
           path: ${{ steps.ipa.outputs.path }}
           if-no-files-found: error
 
-      - name: Build for simulator
-        continue-on-error: true
-        id: simbuild
-        run: |
-          set -o pipefail
-          xcodebuild build \
-            -workspace "ios/${APP_NAME}.xcworkspace" \
-            -scheme "$APP_NAME" \
-            -configuration Release \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build/sim \
-            CODE_SIGNING_ALLOWED=NO \
-            | xcbeautify --renderer github-actions
-
-      - name: Package simulator app
-        if: steps.simbuild.outcome == 'success'
-        id: sim
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          OUT="${APP_NAME}-${VERSION}-ios-simulator.zip"
-          (cd build/sim/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/$OUT" "${APP_NAME}.app")
-          echo "path=$OUT" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/upload-artifact@v4
-        if: steps.sim.outcome == 'success'
-        with:
-          name: ios-simulator
-          path: ${{ steps.sim.outputs.path }}
-
   release:
     name: GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     needs: [android, ios]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
+
+      - name: Pick the release tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "name=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          TAG="v$(node -p "require('./package.json').version")"
+          echo "name=$TAG" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG is already released. Bump package.json's version to publish a new one."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/download-artifact@v5
+        if: steps.tag.outputs.publish == 'true'
         with:
           path: dist
           merge-multiple: true
+
       - uses: softprops/action-gh-release@v2
+        if: steps.tag.outputs.publish == 'true'
         with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
           files: dist/*
           generate_release_notes: true
           body: |
             Test builds of the [react-native-mediapipe-posedetection](https://github.com/EndLess728/react-native-mediapipe-posedetection) example app.
 
-            **Android** — download the `.apk` on your phone and open it (allow installing unknown apps).
+            **Android:** download the `.apk` on your phone and open it (allow installing unknown apps).
 
-            **iOS (device)** — the `.ipa` is unsigned. Install it with [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io), which sign it with your Apple ID.
-
-            **iOS (simulator)** — unzip the `-simulator.zip` and drag the `.app` onto a booted simulator (no camera there, so use the Photo tab).
+            **iOS:** the `.ipa` is unsigned. Install it with [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io), which sign it with your Apple ID.

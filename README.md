@@ -23,7 +23,6 @@ Grab the files from [Releases](https://github.com/EndLess728/react-native-mediap
 
 - **Android:** open the `.apk` on your phone and allow installing unknown apps. It's a release build signed with a debug key.
 - **iOS device:** the `.ipa` is unsigned. Install it with [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io), which re-sign it with your Apple ID.
-- **iOS simulator:** unzip `*-ios-simulator.zip` and drag the `.app` onto a booted simulator. The simulator has no camera, so use the Photo tab.
 
 ## How the builds are made
 
@@ -31,16 +30,12 @@ Grab the files from [Releases](https://github.com/EndLess728/react-native-mediap
 
 | Trigger | Result |
 |---|---|
-| Push or PR to `main` | Lint, type-check and tests, then an APK and an unsigned IPA as workflow artifacts |
-| Push a `v*` tag | Same builds, published to a GitHub Release |
+| PR to `main` | Lint, type-check and tests, then an APK and an unsigned IPA as workflow artifacts |
+| Push to `main` | Same, and if `package.json`'s version has no release yet, publishes release `v<version>` with both files |
+| Push a `v*` tag | Same builds, attached to that tag's release |
 | Manual | Actions → Build → Run workflow |
 
-To publish a new release:
-
-```bash
-npm version patch          # bumps package.json and creates the tag
-git push --follow-tags
-```
+To publish a new release, bump `version` in `package.json` and push to `main`. The Android job takes about 20 minutes and the iOS archive about 70 (Intel macOS runners).
 
 ## Run it locally
 
