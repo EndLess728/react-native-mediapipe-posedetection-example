@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+. "$(dirname "$0")/common.sh"
+
+# Validate commit message against the Conventional Commits spec.
+# Config lives at the root commitlint.config.js.
+npx --no -- commitlint --edit "$1"

@@ -1,0 +1,8 @@
+{
+  "cliVersion": "1.2.3",
+  "navigation": "expo-router",
+  "state": "zustand",
+  "styling": "unistyles",
+  "language": "ts",
+  "modules": {}
+}
